@@ -15,7 +15,7 @@ export const dashboard = asyncHandler(async (_req, res) => {
     prisma.ticket.count({ where: { status: TicketStatus.IN_PROGRESS } }),
     prisma.ticket.findMany({ take: 5, orderBy: { createdAt: 'desc' }, include: { client: { select: { name: true } }, assignee: { select: { name: true } } } }),
     prisma.clientActivity.findMany({ take: 6, orderBy: { createdAt: 'desc' }, include: { client: { select: { name: true } }, actor: { select: { name: true } } } }),
-    prisma.$queryRaw<Array<{ month: Date; total: bigint }>>`SELECT DATE_FORMAT(createdAt, '%Y-%m-01') AS month, COUNT(*) AS total FROM Client WHERE createdAt >= DATE_SUB(CURDATE(), INTERVAL 5 MONTH) GROUP BY DATE_FORMAT(createdAt, '%Y-%m') ORDER BY month ASC`,
+    prisma.$queryRaw<Array<{ month: Date; total: bigint }>>`SELECT DATE_FORMAT(createdAt, '%Y-%m-01') AS month, COUNT(*) AS total FROM Client WHERE createdAt >= DATE_SUB(CURDATE(), INTERVAL 5 MONTH) GROUP BY DATE_FORMAT(createdAt, '%Y-%m-01') ORDER BY month ASC`,
   ]);
   ok(res, {
     stats: { totalClients, newClients, activeClients, inactiveClients, openTickets, inProgressTickets, activeRate: totalClients ? Math.round((activeClients / totalClients) * 100) : 0 },
