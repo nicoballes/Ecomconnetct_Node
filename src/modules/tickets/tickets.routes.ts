@@ -1,0 +1,12 @@
+import { Router } from 'express';
+import { UserRole } from '@prisma/client';
+import { allowRoles, requireAuth } from '../../middleware/auth';
+import { createTicket, getTicket, listTickets, replyTicket, updateTicketStatus } from './tickets.controller';
+const router = Router();
+router.use(requireAuth);
+router.get('/', listTickets);
+router.get('/:id', getTicket);
+router.post('/', allowRoles(UserRole.ADMIN, UserRole.AGENT), createTicket);
+router.post('/:id/messages', allowRoles(UserRole.ADMIN, UserRole.AGENT), replyTicket);
+router.patch('/:id/status', allowRoles(UserRole.ADMIN, UserRole.AGENT), updateTicketStatus);
+export default router;

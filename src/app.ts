@@ -1,0 +1,30 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import rateLimit from 'express-rate-limit';
+import { env } from './config/env';
+import { errorHandler } from './middleware/error-handler';
+import authRoutes from './modules/auth/auth.routes';
+import clientRoutes from './modules/clients/clients.routes';
+import dashboardRoutes from './modules/dashboard/dashboard.routes';
+import ticketRoutes from './modules/tickets/tickets.routes';
+import userRoutes from './modules/users/users.routes';
+import settingsRoutes from './modules/settings/settings.routes';
+
+export const app = express();
+app.use(helmet());
+app.use(cors({ origin: env.FRONTEND_URL.split(',').map((item) => item.trim()), credentials: true }));
+app.use(express.json({ limit: '1mb' }));
+app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
+app.use('/api/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: 'draft-8', legacyHeaders: false }));
+
+app.get('/api/health', (_req, res) => res.json({ success: true, data: { status: 'ok', service: 'ecomconnect-api', timestamp: new Date().toISOString() } }));
+app.use('/api/auth', authRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/clients', clientRoutes);
+app.use('/api/tickets', ticketRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/settings', settingsRoutes);
+app.use((_req, res) => res.status(404).json({ success: false, message: 'Ruta no encontrada.' }));
+app.use(errorHandler);

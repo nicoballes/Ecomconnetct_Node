@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { UserRole } from '@prisma/client';
+import { allowRoles, requireAuth } from '../../middleware/auth';
+import { createUser, listUsers, updateUser } from './users.controller';
+const router = Router();
+router.use(requireAuth, allowRoles(UserRole.ADMIN));
+router.get('/', listUsers);
+router.post('/', createUser);
+router.patch('/:id', updateUser);
+export default router;

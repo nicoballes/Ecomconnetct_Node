@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { UserRole } from '@prisma/client';
+import { allowRoles, requireAuth } from '../../middleware/auth';
+import { createIntegration, listIntegrations, roleMatrix, updateIntegration } from './settings.controller';
+const router = Router();
+router.use(requireAuth);
+router.get('/integrations', allowRoles(UserRole.ADMIN), listIntegrations);
+router.get('/roles', roleMatrix);
+router.post('/integrations', allowRoles(UserRole.ADMIN), createIntegration);
+router.patch('/integrations/:id', allowRoles(UserRole.ADMIN), updateIntegration);
+export default router;
